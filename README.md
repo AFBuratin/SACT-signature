@@ -68,6 +68,8 @@ Exports of published cohorts must set `is_primary_data: false`.
 3. Gene IDs come from CELLxGENE's own GENCODE v48 list (shipped with the validator), with Ensembl 86 as
    a fallback for renamed genes. Genes without a valid ID (about 2.5% of counts, plus CAR transgenes)
    are dropped. Give `features_tsv:` (Cell Ranger) where available.
+4. CELLxGENE prefers unfiltered genes. Objects already filtered during analysis (B-ALL: 14,536 genes)
+   pass with a warning; export from the Cell Ranger matrices to avoid it.
 
 ## Licence
 

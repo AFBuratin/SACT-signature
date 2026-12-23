@@ -41,6 +41,19 @@ score_cohort <- function(co, genes, method) {
              timepoint = as.character(m[keep, co$timepoint]), score = unname(sc[keep]))
 }
 
+# Object shown in the viewer and exported: display_rds if set (e.g. all T cells), else rds.
+# embedding_file (saved cells x 2 coordinates) is attached as the "umap" reduction.
+load_display <- function(co) {
+  s <- readRDS(co$display_rds %||% co$rds)
+  if (!is.null(co$embedding_file)) {
+    em <- readRDS(co$embedding_file)[colnames(s), 1:2]; colnames(em) <- c("UMAP_1", "UMAP_2")
+    s[["umap"]] <- SeuratObject::CreateDimReducObject(em, key = "UMAP_", assay = "RNA")
+  }
+  emb <- co[["embedding"]] %||% "umap"
+  if (!emb %in% SeuratObject::Reductions(s)) stop("No '", emb, "' embedding: set embedding_file in cohorts.yml or run RunUMAP first")
+  s
+}
+
 # Patient-level summary: per donor x timepoint, mean score and % of cells above the cohort cut-off.
 patient_level <- function(cells, cutoff, min_cells) {
   cells[, .(n = .N, mean_score = mean(score), pct_high = 100 * mean(score > cutoff)),

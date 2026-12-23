@@ -13,9 +13,8 @@ if (is.null(cx)) stop("Add a cellxgene: block to cohort '", nm, "' in config/coh
 ref <- system2(py, c("-c", shQuote("import cellxgene_schema, os; print(os.path.join(os.path.dirname(cellxgene_schema.__file__), 'gencode_files', 'genes_homo_sapiens.csv.gz'))")), stdout = TRUE)
 if (!file.exists(ref)) stop("cellxgene-schema not found for ", py)
 
-emb <- if (is.null(co$embedding)) "umap" else co$embedding
-s <- readRDS(co$rds)
-if (!emb %in% Reductions(s)) stop("No '", emb, "' embedding in this object; set embedding: in cohorts.yml or run RunUMAP first")
+emb <- co[["embedding"]] %||% "umap"
+s <- load_display(co)   # display_rds + embedding_file if set, as in the viewer
 cells <- fread(sprintf("results/cells_%s.csv.gz", nm))
 cut <- fread("results/cutoffs.csv")[cohort == nm, cutoff]
 m <- s@meta.data
@@ -43,7 +42,12 @@ obs <- data.table(
   SACT_score = cells$score[match(colnames(s), cells$cell)])
 obs[, SACT_high := fifelse(is.na(SACT_score), "not scored", fifelse(SACT_score > cut, "SACT-high", "SACT-low"))]
 for (v in co$extra_meta) obs[[v]] <- as.character(m[[v]])
-for (f in setdiff(names(cx), c("cell_type_map", "organism_ontology_term_id"))) obs[[f]] <- cx[[f]]   # constant terms
+# Each term is a constant, or {by: <metadata column>, map: {value: term}} to vary it (e.g. by timepoint)
+for (f in setdiff(names(cx), c("cell_type_map", "organism_ontology_term_id"))) {
+  v <- cx[[f]]
+  obs[[f]] <- if (is.list(v)) unlist(v$map)[as.character(m[[v$by]])] else v
+  if (anyNA(obs[[f]])) stop(f, ": no term for some values of ", v$by)
+}
 ct <- unlist(cx$cell_type_map)[obs$author_cell_type]
 obs$cell_type_ontology_term_id <- ifelse(is.na(ct), "unknown", ct)    # labels without a CL term -> "unknown"
 cat("Cells with cell type 'unknown':", sum(is.na(ct)), "\n")

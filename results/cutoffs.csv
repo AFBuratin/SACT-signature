@@ -1,0 +1,4 @@
+cohort,method,quantile,cutoff,signature_version
+myeloma,aucell,0.75,0.471751635016941,1.0
+ball,aucell,0.75,0.369595003022365,1.0
+atlas,aucell,0.75,0.577108170812946,1.0

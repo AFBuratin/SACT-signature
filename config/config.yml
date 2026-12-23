@@ -1,0 +1,15 @@
+# Analysis settings. Committed: these define SACT and must not change after the first public release.
+
+signature: signature/SACT_genes.csv   # 36 genes; see signature/README.md for where they come from
+signature_version: "1.0"
+
+method: aucell        # aucell = what the manuscript reports | ucell = rank-based alternative
+high_quantile: 0.75   # SACT-high = score above this quantile of the cohort's own post-infusion
+                      # CD8+ cytotoxic cells (within-cohort cut, not one absolute value)
+min_cells: 20         # donor x timepoint groups with fewer cells are dropped
+seed: 42
+
+# Outcome colours, identical across figures (Figure 3)
+colours:
+  good: "#2166AC"     # responder / no relapse
+  bad:  "#9BBB6B"     # non-responder / relapse or progression

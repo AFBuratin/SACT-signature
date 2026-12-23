@@ -1,0 +1,18 @@
+# Local paths and anything patient-level
+config/cohorts.yml
+results/*
+!results/cutoffs.csv
+shiny/
+*.rds
+*.Rds
+*.h5ad
+*.h5
+*.mtx
+*.csv.gz
+*donor_key*
+.Rhistory
+.RData
+.Rproj.user/
+renv/library/
+__pycache__/
+.DS_Store

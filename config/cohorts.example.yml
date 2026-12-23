@@ -1,0 +1,64 @@
+# Copy to config/cohorts.yml (git-ignored) and fill in local paths.
+# Each cohort is either a Seurat object (rds) or a table of precomputed per-cell scores (csv).
+# Only cells in keep_celltypes and post_infusion timepoints are scored.
+#
+# clinical: optional csv with columns donor, outcome (1 = relapse/progression/non-response, 0 = not).
+#   Apply any landmark (e.g. alive and progression-free at day 30) BEFORE writing this file.
+# outcome_timepoint: the timepoint whose patient-level values are tested against outcome.
+
+cohorts:
+  myeloma:
+    rds: /path/to/MM_CD8_val.rds
+    donor: PATIENT_ID
+    timepoint: TIMEPOINT
+    celltype: refine_celltype
+    keep_celltypes: ["CD8+ Cytotoxic"]
+    post_infusion: ["Late", "Very Late"]
+    clinical: /path/to/clinical_myeloma.csv
+    outcome_timepoint: Late
+
+  ball:
+    rds: /path/to/BALL_cd8.rds
+    donor: Patient_id
+    timepoint: Timepoint
+    celltype: refine_celltype2
+    keep_celltypes: ["CD8+ Cytotoxic", "SACT"]   # cytotoxic label excludes the annotated SACT cells
+    post_infusion: ["Peak", "Peak2"]
+
+  lbcl:
+    rds: /path/to/CART_val_cd8.rds
+    donor: barcode          # NOT `sample`: that splits each patient into CAR-sorted and unsorted
+    timepoint: timepoint
+    celltype: refine_celltype
+    keep_celltypes: ["CD8+ Cytotoxic"]
+    post_infusion: ["D7"]   # D7-CART libraries are CAR-sorted; keep them out of response tests
+
+  atlas:                    # scores already computed with AUCell on the 36 genes
+    csv: /path/to/atlas_AUC_all_atlas_same_samples.csv
+    score: AUC_CD8_Stress
+    donor: Norm_Patient_Name
+    timepoint: Time_Point_Ranges
+    celltype: manual_celltype_annotation_high
+    keep_celltypes: ["CD8 cytotoxic"]
+    post_infusion: ["<2_weeks", "2_weeks-3_months", ">3_months"]
+
+# Optional per cohort, needed only by scripts/05_export_h5ad.R (CELLxGENE export).
+# Constant ontology terms go in as obs columns; check each ID against the current CELLxGENE schema.
+# Example to paste under a cohort (values are placeholders, not checked):
+#    embedding: umap                          # 2D reduction to export (default umap)
+#    viewer_rds: /path/to/all_T_cells.rds              # 04_shinycell.R: object to display (default rds)
+#    embedding_file: /path/to/umap_embedding.rds      # 04_shinycell.R: saved UMAP coordinates
+#    extra_meta: ["Class1"]                   # extra metadata columns to carry into the viewer / export
+#    cellxgene:
+#      organism_ontology_term_id: "NCBITaxon:9606"
+#      assay_ontology_term_id: "EFO:0000000"          # the 10x chemistry actually used
+#      disease_ontology_term_id: "MONDO:0000000"
+#      tissue_ontology_term_id: "UBERON:0000178"      # blood
+#      tissue_type: "tissue"
+#      development_stage_ontology_term_id: "unknown"
+#      sex_ontology_term_id: "unknown"
+#      self_reported_ethnicity_ontology_term_id: "unknown"
+#      suspension_type: "cell"
+#      is_primary_data: true                          # false for cells re-used from a published dataset
+#      cell_type_map:                                 # author label -> Cell Ontology ID
+#        "CD8+ Cytotoxic": "CL:0000910"

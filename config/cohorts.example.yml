@@ -43,7 +43,8 @@ cohorts:
     post_infusion: ["<2_weeks", "2_weeks-3_months", ">3_months"]
 
 # Optional per cohort, needed only by scripts/05_export_h5ad.R (CELLxGENE export).
-# Constant ontology terms go in as obs columns; check each ID against the current CELLxGENE schema.
+# Schema 7.1. Constant terms go in as obs columns (organism goes in uns). Use the most specific
+# term; 'unknown' where allowed. 05_export_h5ad.R runs cellxgene-schema validate on the result.
 # Example to paste under a cohort (values are placeholders, not checked):
 #    embedding: umap                          # 2D reduction to export (default umap)
 #    viewer_rds: /path/to/all_T_cells.rds              # 04_shinycell.R: object to display (default rds)
@@ -60,5 +61,5 @@ cohorts:
 #      self_reported_ethnicity_ontology_term_id: "unknown"
 #      suspension_type: "cell"
 #      is_primary_data: true                          # false for cells re-used from a published dataset
-#      cell_type_map:                                 # author label -> Cell Ontology ID
-#        "CD8+ Cytotoxic": "CL:0000910"
+#      cell_type_map:                                 # author label -> Cell Ontology ID; unmapped -> "unknown"
+#        "CD8+ Cytotoxic": "CL:0000794"               # CD8-positive, alpha-beta cytotoxic T cell

@@ -52,7 +52,7 @@ auc_of <- function(x, y) { r <- rank(x); (sum(r[y]) - sum(y) * (sum(y) + 1) / 2)
 # Gene symbol -> Ensembl ID on primary chromosomes (alt-haplotype copies of HLA, B2M etc. would
 # otherwise make them look ambiguous). Ensembl's own unique names first, org.Hs.eg.db as fallback;
 # when two symbols land on one ID, the symbol matching Ensembl's name wins. Unmapped = NA.
-# Prefer the Cell Ranger features.tsv IDs when you have them (features_tsv: in cohorts.yml).
+# Fallback used by gencode_ids(); not current enough for CELLxGENE on its own (Ensembl 86).
 ensembl_ids <- function(symbols) {
   gt <- ensembldb::genes(EnsDb.Hsapiens.v86::EnsDb.Hsapiens.v86, columns = c("gene_id", "gene_name"),
                          filter = AnnotationFilter::SeqNameFilter(c(1:22, "X", "Y", "MT")), return.type = "data.frame")
@@ -66,4 +66,20 @@ ensembl_ids <- function(symbols) {
   id[dup & !own %in% TRUE] <- NA
   id[duplicated(id) & !is.na(id)] <- NA
   setNames(unname(id), symbols)
+}
+
+# Symbol -> Ensembl ID valid in CELLxGENE's reference (genes_homo_sapiens.csv.gz shipped with
+# cellxgene-schema; GENCODE v48 for schema 7.1). Unique names in that list first; otherwise the
+# Ensembl 86 ID if it still exists there (catches renamed genes). Unmapped = NA.
+gencode_ids <- function(symbols, ref_file) {
+  ref <- fread(ref_file, header = FALSE, select = 1:2, col.names = c("id", "name"))
+  n <- ref[, .N, by = name][N == 1, name]
+  id <- ref[name %in% n][match(symbols, name), id]
+  fb <- ensembl_ids(symbols); fb[!fb %in% ref$id] <- NA
+  id[is.na(id)] <- fb[is.na(id)]
+  own <- ref$name[match(id, ref$id)] == symbols
+  dup <- !is.na(id) & (duplicated(id) | duplicated(id, fromLast = TRUE))
+  id[dup & !own %in% TRUE] <- NA
+  id[duplicated(id) & !is.na(id)] <- NA
+  setNames(id, symbols)
 }

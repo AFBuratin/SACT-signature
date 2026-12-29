@@ -26,7 +26,9 @@ cp config/cohorts.example.yml config/cohorts.yml   # then fill in local paths
 Rscript scripts/01_score.R            # per-cell scores        -> results/cells_<cohort>.csv.gz
 Rscript scripts/02_patient_level.R    # cut-offs + per patient -> results/cutoffs.csv, patient_level.csv
 Rscript scripts/03_outcome.R          # outcome tests          -> results/outcome_tests.csv
-Rscript scripts/04_shinycell.R <cohort>            # private viewer app -> shiny/<cohort>/
+Rscript scripts/04_shinycell.R <cohort>            # private viewer app -> shiny/<cohort>/, plus
+                                                   # shiny/<cohort>/explore: colour by one variable,
+                                                   # names of another on the map (viewer/app.R)
 Rscript scripts/05_export_h5ad.R <cohort> <python> # CELLxGENE h5ad, validated -> results/<cohort>_SACT.h5ad
 ```
 

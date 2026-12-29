@@ -26,4 +26,8 @@ conf <- modColours(conf, "SACT_high", c("#D7301F", "#8C8C8C", "#E6E6E6"))   # hi
 conf <- modDefault(conf, "SACT_high", co$celltype)
 makeShinyApp(s, conf, gene.mapping = TRUE, gex.assay = "RNA", gex.slot = "data",
              shiny.title = sprintf("SACT signature v%s - %s", cfg$signature_version, nm), shiny.dir = out)
+# Second app beside it: colour by one variable, names of another on the map
+dir.create(file.path(out, "explore"), showWarnings = FALSE)
+file.copy("viewer/app.R", file.path(out, "explore", "app.R"), overwrite = TRUE)
+cat("Explorer written to ", file.path(out, "explore"), "\n", sep = "")
 cat("App written to ", out, " - preview with shiny::runApp('", out, "')\n", sep = "")

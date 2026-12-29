@@ -30,12 +30,13 @@ Rscript scripts/04_shinycell.R <cohort>            # private viewer app -> shiny
                                                    # shiny/<cohort>/explore: colour by one variable,
                                                    # names of another on the map (viewer/app.R)
 Rscript scripts/05_export_h5ad.R <cohort> <python> # CELLxGENE h5ad, validated -> results/<cohort>_SACT.h5ad
+Rscript scripts/06_survival.R         # optional KM + Cox      -> results/survival_tests.csv, km_<cohort>.png
 ```
 
 Run from the repository root. `config/config.yml` holds the analysis settings. `config/cohorts.yml` holds
 local paths and is never committed.
 
-Requires R >= 4.4, Seurat 5, AUCell, UCell, data.table, yaml. The export also needs ensembldb,
+Requires R >= 4.4, Seurat 5, AUCell, UCell, data.table, yaml; 06_survival.R also needs survival and ggplot2. The export also needs ensembldb,
 EnsDb.Hsapiens.v86, org.Hs.eg.db and jsonlite, plus a Python with the validator
 (`conda create -n cellxgene python=3.11`, then `pip install cellxgene-schema scanpy`).
 The viewer needs ShinyCell (`remotes::install_github("SGDDNB/ShinyCell")`), shinyhelper and shinythemes.
@@ -46,6 +47,9 @@ Run `renv::init()` and commit `renv.lock` before release.
 - **Myeloma, day 30** (Rade et al. 2024): % SACT-high AUC 0.83 for progression, n = 38 (11 events).
   The manuscript reports 0.845 from the same cells. Per-cell scores agree at r = 0.986. The gap comes from
   AUCell breaking tied gene ranks at random. Runs of this repository are bit-identical (`seed` in config).
+- **Myeloma, day-30 KM** (`06_survival.R`, landmark day 30, median split): log-rank p = 0.0048,
+  HR 2.01 per SD (95% CI 1.19-3.39), n = 38, 11 events, as in the manuscript.
+  It needs PFS (days) and progression in the clinical csv as `time` and `event`.
 - **Atlas.** The manuscript centres each time window and then averages windows per patient. `03_outcome.R`
   tests one timepoint per cohort, so atlas and pooled numbers differ from the paper.
 

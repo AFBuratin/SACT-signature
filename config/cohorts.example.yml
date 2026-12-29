@@ -4,7 +4,12 @@
 #
 # clinical: optional csv with columns donor, outcome (1 = relapse/progression/non-response, 0 = not).
 #   Apply any landmark (e.g. alive and progression-free at day 30) BEFORE writing this file.
+#   For a Kaplan-Meier (06_survival.R) add columns time (days from infusion) and event
+#   (1 = progression/relapse/death, 0 = censored). Cohorts without them are skipped.
 # outcome_timepoint: the timepoint whose patient-level values are tested against outcome.
+# landmark_days: optional, for 06_survival.R. Only patients event-free at this day are kept and
+#   time is counted from it. Set it to the sampling day of outcome_timepoint (myeloma: 30).
+# min_patients: optional, default 10. 06_survival.R skips cohorts with fewer patients.
 
 cohorts:
   myeloma:
@@ -16,6 +21,7 @@ cohorts:
     post_infusion: ["Late", "Very Late"]
     clinical: /path/to/clinical_myeloma.csv
     outcome_timepoint: Late
+    landmark_days: 30
 
   ball:
     rds: /path/to/BALL_cd8.rds

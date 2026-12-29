@@ -1,5 +1,6 @@
 # Export one cohort as a CELLxGENE .h5ad (schema 7.1): raw counts in raw.X, log-normalised X,
-# Ensembl IDs valid in CELLxGENE's gene reference, UMAP, pseudonymised donors, SACT columns and
+# Ensembl IDs valid in CELLxGENE's gene reference, UMAP, pseudonymised donors, SACT columns
+# (score, high/low, and SACT_celltype = cell type + SACT status) and
 # the ontology terms set in cohorts.yml (cellxgene: block). The file is validated at the end.
 # Usage: Rscript scripts/05_export_h5ad.R <cohort> <python>
 #   python = interpreter with cellxgene-schema, anndata and scanpy, e.g.
@@ -46,6 +47,9 @@ obs <- data.table(
   author_cell_type = as.character(m[[co$celltype]]),
   SACT_score = cells$score[match(colnames(s), cells$cell)])
 obs[, SACT_high := fifelse(is.na(SACT_score), "not scored", fifelse(SACT_score > cut, "SACT-high", "SACT-low"))]
+# One column holding both, so a single colouring shows cell type and SACT status (scored cells only)
+obs[, SACT_celltype := fifelse(SACT_high == "not scored", author_cell_type,
+                               paste(author_cell_type, SACT_high, sep = " \u00b7 "))]
 for (v in co$extra_meta) obs[[v]] <- as.character(m[[v]])
 # Each term is a constant, or {by: <metadata column>, map: {value: term}} to vary it (e.g. by timepoint)
 for (f in setdiff(names(cx), c("cell_type_map", "organism_ontology_term_id"))) {

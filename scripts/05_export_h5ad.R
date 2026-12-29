@@ -30,9 +30,14 @@ cat("SACT genes not exported:", setdiff(load_signature(cfg), names(ids)[ok]), "(
 counts <- counts[ok, ]
 
 # Donors: replace study IDs with D01, D02, ... The key stays local, never in the export or the repo.
+# keep_donor_ids: true keeps the study IDs, e.g. to match a dataset already public under those IDs.
 donors <- sort(unique(as.character(m[[co$donor]])))
-key <- setNames(sprintf("D%02d", seq_along(donors)), donors)
-fwrite(data.table(study_id = names(key), export_id = key), sprintf("results/donor_key_%s.csv", nm))  # git-ignored
+if (isTRUE(co[["keep_donor_ids"]])) {
+  key <- setNames(donors, donors)
+} else {
+  key <- setNames(sprintf("D%02d", seq_along(donors)), donors)
+  fwrite(data.table(study_id = names(key), export_id = key), sprintf("results/donor_key_%s.csv", nm))  # git-ignored
+}
 
 obs <- data.table(
   cell = colnames(s),

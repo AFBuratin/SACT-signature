@@ -50,7 +50,9 @@ Run `renv::init()` and commit `renv.lock` before release.
 ## Data
 
 No expression data, patient identifiers or clinical tables are stored here. Exports replace donor IDs
-with `D01, D02, ...`; the key (`results/donor_key_*.csv`) stays local.
+with `D01, D02, ...`; the key (`results/donor_key_*.csv`) stays local. A cohort can set
+`keep_donor_ids: true` to keep study IDs that are already public (e.g. to match an existing
+CELLxGENE or GEO dataset).
 
 - B-ALL cohort: [accession TBC]
 - Myeloma: Rade et al., Nat Cancer 2024 ([accession])

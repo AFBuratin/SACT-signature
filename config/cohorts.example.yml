@@ -50,6 +50,8 @@ cohorts:
 #    display_rds: /path/to/all_T_cells.rds              # object to show and export (default rds)
 #    embedding_file: /path/to/umap_embedding.rds      # saved UMAP coordinates (viewer and export)
 #    extra_meta: ["Class1"]                   # extra metadata columns to carry into the viewer / export
+#    keep_donor_ids: true                     # export the study donor IDs instead of D01, D02, ...
+#                                             # (only when those IDs are already public, e.g. in GEO)
 #    cellxgene:
 #      organism_ontology_term_id: "NCBITaxon:9606"
 #      assay_ontology_term_id: "EFO:0000000"          # the 10x chemistry actually used

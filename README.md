@@ -66,19 +66,6 @@ CELLxGENE or GEO dataset).
 
 Exports of published cohorts must set `is_primary_data: false`.
 
-## Before sharing any export
-
-1. Consent and ethics: confirm that consent covers public release of processed single-cell data.
-   With few patients, response + timepoint + age can identify a person.
-2. The export targets CELLxGENE schema 7.1 and runs `cellxgene-schema validate` itself. Passing means
-   the terms are valid IDs, not that they are the right ones: check assay, disease, tissue and the
-   cell-type map in `cohorts.yml` by hand.
-3. Gene IDs come from CELLxGENE's own GENCODE v48 list (shipped with the validator), with Ensembl 86 as
-   a fallback for renamed genes. Genes without a valid ID (about 2.5% of counts, plus CAR transgenes)
-   are dropped. Give `features_tsv:` (Cell Ranger) where available.
-4. CELLxGENE prefers unfiltered genes. Objects already filtered during analysis (B-ALL: 14,536 genes)
-   pass with a warning; export from the Cell Ranger matrices to avoid it.
-
 ## Licence
 
 Code: MIT (see `LICENSE`).

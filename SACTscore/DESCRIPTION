@@ -1,0 +1,14 @@
+Package: SACTscore
+Title: Score the SACT T-Cell Signature in Single-Cell Data
+Version: 1.0.0
+Authors@R: person("SACT signature", "authors", role = c("aut", "cre"), email = "noreply@example.org")
+Description: Scores the 36-gene SACT signature per cell (AUCell), calls SACT-high cells within a
+    user-chosen reference population, finds SACT-enriched clusters and checks each result against
+    expression-matched random gene sets, so that whole-sample shifts are not mistaken for a cell state.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.2)
+Imports: AUCell, Matrix, ggplot2, stats, utils
+Suggests: SeuratObject, SingleCellExperiment, SummarizedExperiment, hdf5r, shiny, DT, testthat (>= 3.0.0)
+Config/testthat/edition: 3
+RoxygenNote: 7.3.3

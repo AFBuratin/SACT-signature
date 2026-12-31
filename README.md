@@ -19,6 +19,17 @@ The cut-off is set **within each cohort**, not carried over from the discovery p
 depth shift the absolute score between cohorts, so one fixed value would not mean the same thing
 everywhere. `results/cutoffs.csv` records each cohort's frozen value.
 
+## Score SACT in your own data
+
+The `SACTscore` package (R) and `python/sactscore.py` (scanpy) score the signature in any single-cell
+dataset, find SACT-enriched clusters, and check each result against expression-matched random gene
+sets and within samples. A point-and-click app is included. See [SACTscore/README.md](SACTscore/README.md).
+
+```r
+remotes::install_github("AFBuratin/SACT-signature", subdir = "SACTscore")
+SACTscore::run_app()
+```
+
 ## Run
 
 ```bash
